@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Professor | Gameficação Educacional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="professor.css">
+</head>
+<body>
+
+<header class="admin-header">
+    <div class="header-container">
+        <div class="brand">
+            <div class="logo-box">🎮</div>
+            <div class="brand-text"><span>Gameficação</span><small>Painel Docente</small></div>
+        </div>
+        <div class="header-right">
+            <span class="teacher-badge"><i class="fas fa-chalkboard-user"></i> Modo Professor</span>
+            <a href="login.html" class="logout-link"><i class="fas fa-sign-out-alt"></i> Sair</a>
+        </div>
+    </div>
+</header>
+
+<main class="centered-wrapper">
+    <div class="welcome-section">
+        <div class="welcome-icon"><i class="fas fa-graduation-cap"></i></div>
+        <h1>Olá, Professor(a)! 👋</h1>
+        <p>Gerencie as recompensas da sua turma e motive seus alunos com gamificação.</p>
+    </div>
+
+    <section class="admin-card-main">
+        <div class="card-header-icon"><i class="fas fa-medal"></i></div>
+        <h2>🎯 Distribuir Pontos (XP)</h2>
+        <div class="pedagogical-note"><i class="fas fa-lightbulb"></i><span>Dica: Recompense esforço, participação e evolução, não apenas acertos!</span></div>
+
+        <div class="admin-form">
+            <div class="input-field">
+                <label><i class="fas fa-user-graduate"></i> Nome do Aluno</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="nomeAluno" placeholder="Digite o nome do aluno..." oninput="mostrarSugestoes()">
+                </div>
+                <div class="student-suggestions" id="suggestions"></div>
+            </div>
+
+            <div class="input-field">
+                <label><i class="fas fa-star"></i> Pontos (XP)</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-bolt"></i>
+                    <input type="number" id="pontos" placeholder="Ex: 50, 100" min="1" max="1000">
+                </div>
+            </div>
+
+            <div class="input-field">
+                <label><i class="fas fa-comment"></i> Motivo</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-pen"></i>
+                    <input type="text" id="motivo" placeholder="Ex: Participação na aula...">
+                </div>
+            </div>
+
+            <div class="quick-buttons">
+                <span class="quick-label">Rápido:</span>
+                <button class="quick-point" onclick="document.getElementById('pontos').value=50">+50</button>
+                <button class="quick-point" onclick="document.getElementById('pontos').value=100">+100</button>
+                <button class="quick-point" onclick="document.getElementById('pontos').value=200">+200</button>
+                <button class="quick-point" onclick="document.getElementById('pontos').value=500">+500</button>
+            </div>
+
+            <button class="btn-action" onclick="salvarXP()"><i class="fas fa-paper-plane"></i> Confirmar Envio</button>
+        </div>
+
+        <div id="logAtividade" class="mini-log">
+            <div class="log-header"><i class="fas fa-history"></i> Histórico <span class="log-count" id="logCount">0</span></div>
+            <div class="log-empty" id="logEmpty"><i class="fas fa-inbox"></i><p>Nenhuma ação ainda.</p></div>
+            <div class="log-list" id="logList"></div>
+        </div>
+    </section>
+
+    <div class="info-card">
+        <i class="fas fa-chart-line"></i>
+        <div class="info-content">
+            <h4>Estatísticas da Turma</h4>
+            <p>Pontos hoje: <strong id="totalPontosHoje">0</strong> XP</p>
+            <p>Alunos Cadastrados: <strong id="totalAlunos">0</strong></p>
+        </div>
+    </div>
+</main>
+
+<footer class="admin-footer">
+    <p><i class="fas fa-heart" style="color: #ef4444;"></i> Transformando aprendizado em aventura</p>
+</footer>
+
+<script>
+    let alunos = {};
+    let totalPontosHoje = 0, historicoGeral = [];
+
+    function carregarDados() {
+        
+        const saved = JSON.parse(localStorage.getItem('gameficacao_alunos') || '{}');
+        alunos = saved;
+        
+        historicoGeral = JSON.parse(localStorage.getItem('gameficacao_historico') || '[]');
+        totalPontosHoje = parseInt(localStorage.getItem('gameficacao_totalHoje') || '0');
+        
+        document.getElementById('totalPontosHoje').textContent = totalPontosHoje;
+        document.getElementById('totalAlunos').textContent = Object.keys(alunos).length;
+        atualizarLogVisual();
+    }
+
+    function salvarDados() {
+        localStorage.setItem('gameficacao_alunos', JSON.stringify(alunos));
+        localStorage.setItem('gameficacao_historico', JSON.stringify(historicoGeral));
+        localStorage.setItem('gameficacao_totalHoje', totalPontosHoje);
+    }
+
+    function mostrarSugestoes() {
+        const input = document.getElementById('nomeAluno').value.toLowerCase();
+        const div = document.getElementById('suggestions');
+        if (!input) return div.innerHTML = '';
+        
+        const matches = Object.keys(alunos).filter(n => n.toLowerCase().includes(input));
+        div.innerHTML = matches.slice(0, 5).map(n => 
+            `<span class="suggestion-tag" onclick="document.getElementById('nomeAluno').value='${n}'; document.getElementById('suggestions').innerHTML='';">${n}</span>`
+        ).join('');
+    }
+
+    function mostrarNotificacao(msg, tipo = 'success') {
+        const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-info-circle' };
+        const toast = document.createElement('div');
+        toast.className = `toast ${tipo}`;
+        toast.innerHTML = `<i class="fas ${icons[tipo]}"></i><span>${msg}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.style.transform = 'translateX(0)', 10);
+        setTimeout(() => { toast.style.transform = 'translateX(400px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function salvarXP() {
+        const nome = document.getElementById('nomeAluno').value.trim();
+        const pontos = parseInt(document.getElementById('pontos').value);
+        const motivo = document.getElementById('motivo').value.trim() || "Desempenho";
+
+        if (!nome || !alunos[nome]) return mostrarNotificacao("Aluno não encontrado! Ele precisa se cadastrar primeiro.", "error");
+        if (!pontos || pontos <= 0 || pontos > 1000) return mostrarNotificacao("Insira um valor entre 1 e 1000 XP!", "error");
+
+        const aluno = alunos[nome];
+        if (!aluno.historico) aluno.historico = []; 
+
+        const nivelAntigo = aluno.nivel || 1;
+        aluno.xp += pontos;
+        aluno.nivel = Math.floor(aluno.xp / 1000) + 1;
+
+        const date = new Date();
+        const atividade = { 
+            aluno: nome, 
+            pontos, 
+            motivo, 
+            data: date.toLocaleDateString('pt-BR'), 
+            hora: date.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) 
+        };
+        
+        aluno.historico.unshift(atividade);
+        historicoGeral.unshift(atividade);
+        totalPontosHoje += pontos;
+
+        salvarDados();
+        atualizarLogVisual();
+        
+        document.getElementById('totalPontosHoje').textContent = totalPontosHoje;
+        document.getElementById('nomeAluno').value = "";
+        document.getElementById('pontos').value = ""; 
+        document.getElementById('motivo').value = "";
+
+        if (aluno.nivel > nivelAntigo) {
+            mostrarNotificacao(`🎉 ${nome} SUBIU PARA O NÍVEL ${aluno.nivel}!`, "success");
+        } else {
+            mostrarNotificacao(`⭐ ${nome} recebeu +${pontos} XP!`, "success");
+        }
+    }
+
+    function atualizarLogVisual() {
+        document.getElementById('logCount').textContent = historicoGeral.length;
+        document.getElementById('logEmpty').style.display = historicoGeral.length ? 'none' : 'block';
+        document.getElementById('logList').innerHTML = historicoGeral.slice(0, 10).map(a => `
+            <div class="log-item">
+                <div class="log-icon"><i class="fas fa-user-check"></i></div>
+                <div class="log-details">
+                    <div class="log-title"><strong>${a.aluno}</strong> <span class="log-points">+${a.pontos} XP</span></div>
+                    <div class="log-reason"><i class="fas fa-comment"></i> ${a.motivo}</div>
+                    <div class="log-time"><i class="far fa-clock"></i> ${a.data} às ${a.hora}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    
+    carregarDados();
+</script>
+</body>
+</html>

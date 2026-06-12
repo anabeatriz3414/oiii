@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Aluno | Gameficação Educacional</title>
+    <link rel="stylesheet" href="aluno.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="admin-header">
+    <div class="header-container">
+        <div class="brand">
+            <div class="logo-box">🎮</div>
+            <div class="brand-details">
+                <span class="logo-text">Gameficação</span>
+                <span class="panel-badge">Portal do <strong>Aluno</strong></span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="notification-bell" onclick="verNotificacoes()">
+                <i class="far fa-bell"></i>
+                <span class="notification-dot" id="notifDot">0</span>
+            </div>
+            <div class="login-info" id="loginInfo">
+                <i class="fas fa-user-circle"></i>
+                <span id="alunoLogado">Carregando...</span>
+            </div>
+            <nav>
+                <a href="index.html" class="logout-link">
+                    <i class="fas fa-sign-out-alt"></i> <span>Sair</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<main class="centered-wrapper">
+    <div class="welcome-section">
+        <div class="welcome-emoji" id="welcomeEmoji">🌟</div>
+        <div>
+            <h1>Olá, <span id="nomeAluno" class="student-name">Estudante</span>! 👋</h1>
+            <p id="fraseMotivacional">Sua jornada de aprendizado está incrível hoje!</p>
+        </div>
+    </div>
+
+    <div class="motivational-message" id="motivationalMsg">
+        <i class="fas fa-quote-left"></i>
+        <span id="mensagemMotivacional">Cada ponto conquistado é um passo mais perto do seu objetivo!</span>
+    </div>
+
+    <section class="status-card glow-effect">
+        <div class="level-badge" id="nivelBadge">
+            <i class="fas fa-crown"></i> Nível <span id="nivelAtual">01</span>
+        </div>
+        
+        <div class="xp-display">
+            <div class="xp-icon-container">
+                <i class="fas fa-bolt bounce"></i>
+            </div>
+            <div class="xp-value">
+                <h2 id="pontosXP">0</h2>
+                <span>PONTOS DE EXPERIÊNCIA (XP)</span>
+            </div>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span><i class="fas fa-arrow-up"></i> Próximo Nível</span>
+                <span id="percent-text">0%</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="barraProgresso">
+                    <div class="bar-shine"></div>
+                </div>
+            </div>
+        </div>
+        <p class="next-level-msg">
+            <i class="fas fa-rocket"></i> 
+            Faltam <strong id="xp-faltante">1000</strong> XP para alcançar o Nível <span id="proximoNivel">2</span>
+        </p>
+    </section>
+
+    <div class="info-grid">
+        <div class="info-box card-hover">
+            <div class="icon-circle gold">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="info-content">
+                <span class="label">Ranking na Turma</span>
+                <span class="value" id="ranking">--</span>
+                <span class="trend up" id="trendRanking"><i class="fas fa-arrow-up"></i> +0</span>
+            </div>
+        </div>
+        <div class="info-box card-hover">
+            <div class="icon-circle fire">
+                <i class="fas fa-fire"></i>
+            </div>
+            <div class="info-content">
+                <span class="label">Ofensiva de Estudo</span>
+                <span class="value" id="ofensiva">0</span>
+                <span class="trend">dias consecutivos</span>
+            </div>
+        </div>
+        <div class="info-box card-hover">
+            <div class="icon-circle medal">
+                <i class="fas fa-medal"></i>
+            </div>
+            <div class="info-content">
+                <span class="label">Conquistas</span>
+                <span class="value" id="conquistas">0</span>
+                <span class="trend">medalhas desbloqueadas</span>
+            </div>
+        </div>
+        <div class="info-box card-hover">
+            <div class="icon-circle quest">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="info-content">
+                <span class="label">Missões Completas</span>
+                <span class="value" id="missoes">0</span>
+                <span class="trend">ativas</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-activities">
+        <div class="activities-header">
+            <h3><i class="fas fa-clock"></i> Atividades Recentes</h3>
+            <button class="view-all-btn" onclick="verTodasAtividades()">Ver todas <i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="activities-list" id="listaAtividades">
+            <div class="activity-placeholder">
+                <i class="fas fa-spinner fa-spin"></i> Carregando...
+            </div>
+        </div>
+    </div>
+
+    <div class="daily-challenge">
+        <div class="challenge-content">
+            <div class="challenge-icon">🎯</div>
+            <div class="challenge-text">
+                <h4>Desafio do Dia</h4>
+                <p>Complete 3 exercícios e ganhe <strong>+100 XP extras</strong>!</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="admin-footer">
+    <p><i class="fas fa-gamepad"></i> Aprender é uma aventura - Continue evoluindo!</p>
+</footer>
+
+<script src="aluno.js"></script>
+</body>
+</html>
